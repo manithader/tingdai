@@ -277,6 +277,12 @@ main.wrap{padding-top:24px;padding-bottom:48px}
 @media(max-width:600px){.tcard{padding:14px;gap:10px}.tk{width:32px;height:32px;font-size:16px}.tl li>span:nth-of-type(1){flex:1 1 calc(100% - 30px)}.tv{flex-basis:100%;padding-left:22px}.tl li .btn{margin-left:22px}.thero{flex-direction:column;text-align:center}.svrow{grid-template-columns:44px minmax(0,1fr)}.svrow input{grid-column:1/-1}.svrow .av{width:44px;height:44px}}
 .code{width:100%;min-height:120px;margin-top:10px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;font:13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;background:#fff9fc;color:var(--ink);resize:vertical}
 .bkrem{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:14px 18px;border-radius:20px;background:#fff3c4;border:2px solid #ffe08a;color:#5a3a00}.bkrem div{flex:1;min-width:220px}.bkrem b{display:block}.bkrem span{font-size:14px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.tour{text-align:center}.tic{width:112px;height:112px;margin:4px auto 10px;border-radius:32px;display:grid;place-items:center;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 55%,#ffb3dc));box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent)}
+.tic svg{width:58px;height:58px}.tic .girl{width:96px;height:96px;background:#fff;border-radius:28px}
+.tstep{margin:0;color:var(--mut);font-weight:700;font-size:14px}.tour h3{font-size:clamp(26px,5vw,32px);margin-top:2px}.tdesc{font-size:17px;max-width:30em;margin:10px auto 0;min-height:3.2em}
+.tdots{display:flex;justify-content:center;gap:4px;margin-top:16px}.tdots button{width:22px;height:22px;border:0;padding:0;background:transparent;cursor:pointer;display:grid;place-items:center}.tdots button::before{content:"";width:9px;height:9px;border-radius:99px;background:#ffc1df}.tdots button[aria-current=true]::before{width:22px;background:var(--pink)}
+.tour .mbtn{justify-content:center}
 .nlist b{color:var(--bad);font:600 18px Mitr,sans-serif}.nlist .btn{min-height:40px;padding:6px 14px}
 @media(max-width:600px){.needbox{grid-template-columns:1fr}.needbox .girl{width:80px;height:80px}}
 .cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
@@ -297,7 +303,7 @@ main.wrap{padding-top:24px;padding-bottom:48px}
 <div id="modal" class="ov" hidden></div>
 
 <footer class="foot"><div class="wrap">
-  <button class="link" data-act="backup">สำรองข้อมูล</button> · <button class="link" data-act="restore">นำเข้าข้อมูล</button> · <button class="link" data-act="sample">โหลดข้อมูลตัวอย่าง</button> · <button class="link" data-act="reset">ล้างข้อมูลทั้งหมด</button>
+  <button class="link" data-act="tour">วิธีใช้</button> · <button class="link" data-act="backup">สำรองข้อมูล</button> · <button class="link" data-act="restore">นำเข้าข้อมูล</button> · <button class="link" data-act="sample">โหลดข้อมูลตัวอย่าง</button> · <button class="link" data-act="reset">ล้างข้อมูลทั้งหมด</button>
   <p>ข้อมูลที่กรอกเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</p>
 </div></footer>
 
@@ -390,7 +396,7 @@ const note=()=>S.sample?`<p class="note">ตัวเลขและศิลป
 
 /* ---------- views ---------- */
 function render(){
- $('#nav').innerHTML=[['setup','ตั้งต้น',IC.home],['today','เดือนนี้',IC.todo],['board','กระเป๋าศิลปิน',SV.star('#ffc83d')],['cal','ปฏิทิน',IC.calnav],['actual','ยอดจริง',IC.receipt],['sum','สรุปค่าใช้จ่าย',IC.heart]].map(([v,l,ic])=>`<button data-act="view" data-v="${v}" ${S.view===v?'aria-current="page"':''} ${v!=='setup'&&!S.done?'disabled':''}>${ic}${l}${v==='actual'&&pending().length?`<span class="nbadge">${pending().length}</span>`:''}</button>`).join('');
+ $('#nav').innerHTML=[['setup','ตั้งต้น',IC.home],['board','กระเป๋าศิลปิน',SV.star('#ffc83d')],['cal','ปฏิทิน',IC.calnav],['today','เดือนนี้',IC.todo],['actual','ยอดจริง',IC.receipt],['sum','สรุปค่าใช้จ่าย',IC.heart]].map(([v,l,ic])=>`<button data-act="view" data-v="${v}" ${S.view===v?'aria-current="page"':''} ${v!=='setup'&&!S.done?'disabled':''}>${ic}${l}${v==='actual'&&pending().length?`<span class="nbadge">${pending().length}</span>`:''}</button>`).join('');
  app.innerHTML=S.view==='intro'?intro():S.view==='today'?todayView():S.view==='board'?board():S.view==='cal'?calView():S.view==='actual'?actualView():S.view==='sum'?summary():setup();
 }
 
@@ -505,6 +511,22 @@ function todayView(){const c=calc(),ym=ymNow(),got=monthSaved(ym),P=S.artists.ma
  </div>
  ${!S.sample&&(!S.lastBackup||daysTo(S.lastBackup)<-30)?`<section class="bkrem"><div><b>${S.lastBackup?`สำรองข้อมูลล่าสุด ${thDate(S.lastBackup)}`:'ยังไม่เคยสำรองข้อมูล'}</b><span>ข้อมูลเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ข้อมูลจะหาย สำรองไว้ทุกเดือนจะปลอดภัยกว่า</span></div><button class="btn" data-act="backup">สำรองข้อมูล</button></section>`:''}
  <section class="calbox"><h3>ประวัติการเก็บเงิน</h3>${history()}</section>`}
+
+/* ---------- first-visit tour ---------- */
+const TOUR=[
+ ['ยินดีต้อนรับ!','มาดูกันว่าเว็บนี้ช่วยอะไรได้บ้าง ใช้เวลาไม่ถึง 1 นาที กด "ถัดไป" หรือ "ข้าม" ก็ได้','#ff4fa3','girl'],
+ ['ตั้งต้น','กรอกสถานะ รายได้ และรายจ่ายประจำ ตั้งเงินออมกับงบติ่งต่อเดือน แล้วเลือกศิลปินที่ติ่ง','#ff4fa3','home'],
+ ['กระเป๋าศิลปิน','ศิลปินแต่ละคนมีกระเป๋าแยก เพิ่มอีเวนต์ (วันกดบัตร วันงาน ค่าใช้จ่ายพ่วง) และสินค้า เว็บบอกทันทีว่าพองบหรือเกินงบ ถ้าเกินมีวิธีแก้ให้เลือก','#e0267f','star'],
+ ['ปฏิทิน','เห็นวันกดบัตร วันงาน และวันจ่ายทั้งหมดในปฏิทิน พร้อมนับถอยหลังวันสำคัญถัดไป','#7a3cf0','cal'],
+ ['เดือนนี้','สรุปว่าเดือนนี้ต้องทำอะไร ต้องเก็บเงินใส่กระเป๋าไหนเท่าไหร่ เก็บแล้วกดบันทึก ระบบเก็บประวัติให้','#2f5bea','todo'],
+ ['ยอดจริง','พอถึงวันงานหรือวันจ่าย กรอกยอดที่จ่ายจริง เว็บเทียบกับแผนให้ว่าใช้เกินหรือประหยัดไปเท่าไหร่','#c25e00','receipt'],
+ ['สรุปค่าใช้จ่าย','ดูค่าใช้จ่ายแยกตามศิลปินและตามหมวด ใช้เงินไปกี่ % และถ้าเงินไม่พอ ต้องหารายได้เสริมเท่าไหร่ ภายในวันไหน','#0f9467','heart'],
+ ['สำรองข้อมูล','ข้อมูลเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น กด "สำรองข้อมูล" ท้ายหน้าเพื่อเก็บรหัสไว้ใช้ย้ายเครื่องหรือกู้คืน','#33195a','spark']];
+function tourIcon(k){return k==='girl'?mascot('happy'):k==='star'?SV.star('#fff'):k==='spark'?SV.spark('#fff'):`<span style="color:#fff">${IC[k==='cal'?'calnav':k]}</span>`}
+function tourForm(){const i=M.i,[t,d,c,k]=TOUR[i],last=i===TOUR.length-1;
+ return `<div class="tour"><div class="tic" style="--c:${c}">${tourIcon(k)}</div><p class="tstep">${i?`${i} / ${TOUR.length-1}`:'วิธีใช้'}</p><h3 id="mt">${t}</h3><p class="tdesc">${d}</p>
+ <div class="tdots" role="group" aria-label="เลือกหน้า">${TOUR.map((_,j)=>`<button data-act="tdot" data-v="${j}" aria-label="หน้า ${j+1}" aria-current="${j===i}"></button>`).join('')}</div>
+ <div class="mbtn">${last?'':'<button class="btn ghost" data-act="tend">ข้าม</button>'}${i?'<button class="btn ghost" data-act="tgo" data-v="-1">ย้อนกลับ</button>':''}<button class="btn" data-act="${last?'tend':'tgo'}" data-v="1">${last?'เริ่มใช้งานเลย':'ถัดไป'}</button></div></div>`}
 
 /* ---------- backup / restore ---------- */
 const TAG='TINGDAI1:';
@@ -678,7 +700,7 @@ function summary(){const c=calc(),per=S.sumPeriod,mode=S.sumMode,tab=S.sumTab;
 
 /* ---------- modals ---------- */
 function drawModal(){const m=$('#modal');if(!M){m.hidden=true;m.innerHTML='';return}
- m.hidden=false;m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">${M.kind==='item'?itemForm():M.kind==='actual'?actualForm():M.kind==='fix'?fixForm():M.kind==='savelog'?saveForm():M.kind==='backup'?backupForm():M.kind==='restore'?restoreForm():`<h3 id="mt">ยืนยัน</h3><p>${esc(M.text)}</p><div class="mbtn"><button class="btn ghost" data-act="mclose">ยกเลิก</button><button class="btn" data-act="cok">ยืนยัน</button></div>`}</div>`;
+ m.hidden=false;m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">${M.kind==='item'?itemForm():M.kind==='actual'?actualForm():M.kind==='fix'?fixForm():M.kind==='savelog'?saveForm():M.kind==='tour'?tourForm():M.kind==='backup'?backupForm():M.kind==='restore'?restoreForm():`<h3 id="mt">ยืนยัน</h3><p>${esc(M.text)}</p><div class="mbtn"><button class="btn ghost" data-act="mclose">ยกเลิก</button><button class="btn" data-act="cok">ยืนยัน</button></div>`}</div>`;
  if(M.kind==='fix')updateFix();const f=m.querySelector(M.kind==='confirm'?'button':'input');if(f)f.focus()}
 
 /* fix-the-budget modal: edits a draft copy, applied only on save */
@@ -745,6 +767,12 @@ function aSave(clear){const a=S.artists[M.ai],it=a.items.find(x=>x.id===M.id);
  M=null;save();render();drawModal()}
 const ask=(text,fn)=>{M={kind:'confirm',text,fn};drawModal()};
 
+/* ---------- number boxes: no arrows, tap to type a fresh number ---------- */
+document.addEventListener('focusin',e=>{const t=e.target;if(t.type!=='number'||t.readOnly)return;t.dataset.old=t.value;t.dataset.ph=t.placeholder;if(t.value!==''){t.placeholder=t.value;t.value=''}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.type!=='number'||t.dataset.old===undefined)return;if(t.value===''&&t.dataset.old!=='')t.value=t.dataset.old;t.placeholder=t.dataset.ph||'';delete t.dataset.old});
+document.addEventListener('keydown',e=>{if(e.target.type==='number'&&(e.key==='ArrowUp'||e.key==='ArrowDown'))e.preventDefault()});
+document.addEventListener('wheel',e=>{if(e.target.type==='number'&&document.activeElement===e.target)e.target.blur()},{passive:true});
+
 /* ---------- events ---------- */
 const val=t=>t.type==='number'?(t.value===''?'':+t.value):t.value;
 document.addEventListener('input',e=>{const t=e.target;
@@ -756,7 +784,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.mo){const[i,k]=t.dataset.mo.split('.'),o=M.f.others[i];o[k]=val(t);if(k==='n'&&!o.c){const e=$('#m-oc-'+i);if(e)e.value=guessCat(o.n)}upTot();return}
  if(t.dataset.ma){M.vals[t.dataset.ma]=val(t);upTot()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='rsfile'&&t.files?.[0]){t.files[0].text().then(x=>{$('#rscode').value=x.trim();$('#rsmsg').textContent='โหลดไฟล์แล้ว กดนำเข้าข้อมูลเพื่อยืนยัน'}).catch(()=>{$('#rsmsg').textContent='อ่านไฟล์ไม่ได้'});return}if(t.dataset.b&&t.dataset.r!==undefined)render();if(t.dataset.mr!==undefined)drawModal();if(M&&t.dataset.fxcut!==undefined){M.draft.artists[M.ai].items[+t.dataset.fxcut]._cut=t.checked;drawModal()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M){M=null;drawModal()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M){if(M.kind==='tour'){S.toured=true;save()}M=null;drawModal()}else if(M&&M.kind==='tour'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){M.i=Math.max(0,Math.min(TOUR.length-1,M.i+(e.key==='ArrowRight'?1:-1)));drawModal()}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){M=null;drawModal()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const A=b.dataset.act,v=b.dataset.v,ai=+b.dataset.a,c=calc();
  switch(A){
@@ -766,9 +794,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   case'caltoday':S.calMonth=ymd(today()).slice(0,7);S.calSel=ymd(today());break;
   case'calday':S.calSel=v;break;
   case'calgo':S.calMonth=v.slice(0,7);S.calSel=v;break;
-  case'begin':S.view='setup';if(!S.done)S.step=1;break;
+  case'begin':if(!S.toured&&!S.done){M={kind:'tour',i:0};drawModal();return}S.view='setup';if(!S.done)S.step=1;break;
+  case'tour':M={kind:'tour',i:0};drawModal();return;
+  case'tgo':M.i=Math.max(0,Math.min(TOUR.length-1,M.i+(+v)));drawModal();return;
+  case'tdot':M.i=+v;drawModal();return;
+  case'tend':{M=null;drawModal();const first=!S.toured;S.toured=true;if(first||S.view==='intro'){S.view='setup';if(!S.done)S.step=1}break}
   case'step':S.step=+v;S.view='setup';break;
-  case'next':if(S.step<4)S.step++;else{S.done=true;S.view='today'}break;
+  case'next':if(S.step<4)S.step++;else{S.done=true;S.view='board'}break;
   case'prev':S.step--;break;
   case'set':setP(S,b.dataset.p,v);break;
   case'mode':{const o=getP(S,b.dataset.p);if(o.mode!==v){const base=b.dataset.k==='fan'?c.fan:c.base;o.v=v==='baht'?Math.round(base*n(o.v)/100):(base?Math.round(n(o.v)/base*1000)/10:0);o.mode=v}break}
